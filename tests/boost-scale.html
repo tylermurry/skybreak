@@ -1,0 +1,68 @@
+<!doctype html> <link rel="icon" href="data:," /><title>
+  Boost scale comparison
+</title>
+<pre id="report">Rendering…</pre>
+<script type="module">
+  import * as T from "three";
+  import { afterburner } from "../src/boost.ts";
+  import { freeFlight } from "../src/free.ts";
+
+  // Run under Vite at /tests/boost-scale.html. Scale both eye and jet, keeping
+  // the same angular view. Read back only the FX against black to isolate drift.
+  const renderer = new T.WebGLRenderer();
+  const size = 512;
+  const target = new T.WebGLRenderTarget(size, size, {
+    colorSpace: T.SRGBColorSpace,
+  });
+  renderer.setRenderTarget(target);
+  const scene = new T.Scene(),
+    stage = new T.Group(),
+    jet = new T.Group(),
+    city = new T.Group();
+  scene.add(stage);
+  stage.add(city, jet);
+  jet.scale.setScalar(0.92);
+  const update = afterburner(jet, city);
+  const camera = new T.PerspectiveCamera(70, 1, 0.025, 800);
+  function render(scale, eye) {
+    stage.scale.setScalar(scale);
+    camera.position.set(eye / 0.055, 12, 24).multiplyScalar(scale);
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+    const data = new Uint8Array(size * size * 4);
+    renderer.readRenderTargetPixels(target, 0, 0, size, size, data);
+    return data;
+  }
+  const results = [];
+  for (const phase of [0.5, 1]) {
+    const f = {
+      ...freeFlight(),
+      boosting: true,
+      boostPhase: phase,
+      glow: phase,
+      speed: 22 + 44 * phase,
+    };
+    for (let i = 0; i < 18; i++) {
+      city.position.z += f.speed / 90;
+      update(phase + i / 90, f);
+    }
+    for (const eye of [-0.032, 0.032]) {
+      const a = render(1, eye),
+        b = render(0.055, eye);
+      let diff = 0,
+        energy = 0,
+        white = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        for (let j = i; j < i + 3; j++) {
+          diff += Math.abs(a[j] - b[j]);
+          energy += a[j];
+        }
+        if (Math.min(b[i], b[i + 1], b[i + 2]) > 230) white++;
+      }
+      results.push({ phase, eye, relativeError: diff / energy, white });
+    }
+  }
+  document.querySelector("#report").textContent = JSON.stringify(results);
+  if (results.some((r) => !(r.relativeError < 0.02) || r.white > 0))
+    throw Error("Boost scale or brightness regression");
+</script>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Skybreak · Flight Lab</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <div id="scene"></div>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 32" width="46" fill="currentColor">
+          <path d="M0 4h21l6 9L42 4h6L27 28 14 11H5zM4 15h9l9 12h-7z" />
+        </svg>
+        SKYBREAK
+      </div>
+      <nav>
+        <button id="reset" title="Restart (R)" aria-label="Restart">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" />
+          </svg>
+        </button>
+        <button id="pause" title="Pause or resume (Space)" aria-label="Pause">
+          <svg viewBox="0 0 24 24"><path id="icon" d="M8 5v14M16 5v14" /></svg>
+        </button>
+        <button id="vr" disabled>
+          <svg viewBox="0 0 24 24">
+            <path d="M3 6h18l1 10-2 2h-4l-4-4-4 4H4l-2-2zM7 11h2m6 0h2" /></svg
+          >Enter VR
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div class="tag"><i></i> FLIGHT LAB &nbsp; / &nbsp; 02</div>
+      <h1>Harbor Circuit</h1>
+      <div id="track"><div></div></div>
+      <div id="progress">000 M</div>
+      <div id="combat"></div>
+      <pre id="stats"></pre>
+    </main>
+    <div id="cue"></div>
+    <div id="status">Loading flight deck…</div>
+    <footer>
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Fly</span
+      ><span><kbd>F</kbd> Missile</span><span><kbd>Space</kbd> Pause</span
+      ><span><kbd>R</kbd> Restart</span><span><kbd>G</kbd> Diagnostics</span>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
